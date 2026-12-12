@@ -4,12 +4,10 @@ from selenium.webdriver.support import expected_conditions
 
 from data import BASE_URL
 from locators.main_page_locators import MainPageLocators
+from pages.base_page import BasePage
 
 
-class MainPage:
-
-    def __init__(self, driver):
-        self.driver = driver
+class MainPage(BasePage):
 
     @allure.step('Открыть главную страницу')
     def open(self):
@@ -20,6 +18,7 @@ class MainPage:
         questions = self.driver.find_elements(
             *MainPageLocators.FAQ_QUESTIONS
         )
+
         question = questions[index]
 
         self.driver.execute_script(
@@ -50,14 +49,14 @@ class MainPage:
 
     @allure.step('Нажать верхнюю кнопку Заказать')
     def click_order_button_top(self):
-        self.driver.find_element(
-            *MainPageLocators.ORDER_BUTTON_TOP
-        ).click()
+        self.click_element(
+            MainPageLocators.ORDER_BUTTON_TOP
+        )
 
     @allure.step('Нажать нижнюю кнопку Заказать')
     def click_order_button_bottom(self):
-        button = self.driver.find_element(
-            *MainPageLocators.ORDER_BUTTON_BOTTOM
+        button = self.find_element(
+            MainPageLocators.ORDER_BUTTON_BOTTOM
         )
 
         self.driver.execute_script(
@@ -65,42 +64,26 @@ class MainPage:
             button
         )
 
-        WebDriverWait(self.driver, 5).until(
-            expected_conditions.element_to_be_clickable(
-                MainPageLocators.ORDER_BUTTON_BOTTOM
-            )
-        ).click()
+        self.click_element(
+            MainPageLocators.ORDER_BUTTON_BOTTOM
+        )
 
     @allure.step('Нажать на логотип Самоката')
     def click_scooter_logo(self):
-        self.driver.find_element(
-            *MainPageLocators.SCOOTER_LOGO
-        ).click()
+        self.click_element(
+            MainPageLocators.SCOOTER_LOGO
+        )
 
     @allure.step('Нажать на логотип Яндекса')
     def click_yandex_logo(self):
-        self.driver.find_element(
-            *MainPageLocators.YANDEX_LOGO
-        ).click()
-
-    @allure.step('Получить количество открытых окон')
-    def get_windows_count(self):
-        return len(self.driver.window_handles)
+        self.click_element(
+            MainPageLocators.YANDEX_LOGO
+        )
 
     @allure.step('Переключиться на новое окно')
     def switch_to_new_window(self):
-        WebDriverWait(self.driver, 10).until(
-            lambda driver: len(driver.window_handles) == 2
-        )
-
-        self.driver.switch_to.window(
-            self.driver.window_handles[-1]
-        )
+        super().switch_to_new_window()
 
         WebDriverWait(self.driver, 10).until(
             expected_conditions.url_contains('dzen.ru')
         )
-
-    @allure.step('Получить текущий URL')
-    def get_current_url(self):
-        return self.driver.current_url

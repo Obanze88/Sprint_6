@@ -1,119 +1,118 @@
 import allure
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.support import expected_conditions
 
 from locators.order_page_locators import OrderPageLocators
+from pages.base_page import BasePage
 
 
-class OrderPage:
-
-    def __init__(self, driver):
-        self.driver = driver
+class OrderPage(BasePage):
 
     @allure.step('Заполнить первую часть формы заказа')
     def fill_first_order_form(self, name, surname, address, metro, phone):
-        self.driver.find_element(
-            *OrderPageLocators.NAME_INPUT
-        ).send_keys(name)
+        self.send_keys_to_element(
+            OrderPageLocators.NAME_INPUT,
+            name
+        )
 
-        self.driver.find_element(
-            *OrderPageLocators.SURNAME_INPUT
-        ).send_keys(surname)
+        self.send_keys_to_element(
+            OrderPageLocators.SURNAME_INPUT,
+            surname
+        )
 
-        self.driver.find_element(
-            *OrderPageLocators.ADDRESS_INPUT
-        ).send_keys(address)
+        self.send_keys_to_element(
+            OrderPageLocators.ADDRESS_INPUT,
+            address
+        )
 
-        metro_input = self.driver.find_element(
-            *OrderPageLocators.METRO_INPUT
+        metro_input = self.find_element(
+            OrderPageLocators.METRO_INPUT
         )
 
         metro_input.click()
         metro_input.send_keys(metro)
 
+        metro_option = WebDriverWait(self.driver, 10).until(
+            lambda driver: next(
+                (
+                    option
+                    for option in driver.find_elements(
+                        *OrderPageLocators.METRO_OPTIONS
+                    )
+                    if option.text == metro
+                ),
+                False
+            )
+        )
+
         WebDriverWait(self.driver, 10).until(
-            expected_conditions.visibility_of_any_elements_located(
-                OrderPageLocators.METRO_OPTIONS
-            )
+            lambda driver: metro_option.is_displayed()
+            and metro_option.is_enabled()
         )
 
-        metro_input.send_keys(Keys.ARROW_DOWN)
-        metro_input.send_keys(Keys.ENTER)
+        metro_option.click()
 
-        phone_input = WebDriverWait(self.driver, 10).until(
-            expected_conditions.visibility_of_element_located(
-                OrderPageLocators.PHONE_INPUT
-            )
+        WebDriverWait(self.driver, 10).until(
+            lambda driver: driver.find_element(
+                *OrderPageLocators.METRO_INPUT
+            ).get_attribute('value') == metro
         )
 
-        phone_input.send_keys(phone)
+        self.send_keys_to_element(
+            OrderPageLocators.PHONE_INPUT,
+            phone
+        )
 
     @allure.step('Нажать кнопку Далее')
     def click_next_button(self):
-        WebDriverWait(self.driver, 10).until(
-            expected_conditions.element_to_be_clickable(
-                OrderPageLocators.NEXT_BUTTON
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.NEXT_BUTTON
+        )
 
-        WebDriverWait(self.driver, 10).until(
-            expected_conditions.visibility_of_element_located(
-                OrderPageLocators.DATE_INPUT
-            )
+        self.wait_for_visible_element(
+            OrderPageLocators.DATE_INPUT
         )
 
     @allure.step('Заполнить вторую часть формы заказа')
     def fill_second_order_form(self, date, comment):
-        date_input = WebDriverWait(self.driver, 10).until(
-            expected_conditions.visibility_of_element_located(
-                OrderPageLocators.DATE_INPUT
-            )
+        date_input = self.wait_for_visible_element(
+            OrderPageLocators.DATE_INPUT
         )
 
         date_input.send_keys(date)
         date_input.send_keys(Keys.ENTER)
 
-        WebDriverWait(self.driver, 10).until(
-            expected_conditions.element_to_be_clickable(
-                OrderPageLocators.RENT_PERIOD
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.RENT_PERIOD
+        )
 
-        WebDriverWait(self.driver, 10).until(
-            expected_conditions.element_to_be_clickable(
-                OrderPageLocators.RENT_PERIOD_ONE_DAY
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.RENT_PERIOD_ONE_DAY
+        )
 
-        self.driver.find_element(
-            *OrderPageLocators.BLACK_COLOR
-        ).click()
+        self.click_element(
+            OrderPageLocators.BLACK_COLOR
+        )
 
-        self.driver.find_element(
-            *OrderPageLocators.COMMENT_INPUT
-        ).send_keys(comment)
+        self.send_keys_to_element(
+            OrderPageLocators.COMMENT_INPUT,
+            comment
+        )
 
     @allure.step('Нажать кнопку Заказать')
     def click_order_button(self):
-        WebDriverWait(self.driver, 10).until(
-            expected_conditions.element_to_be_clickable(
-                OrderPageLocators.ORDER_BUTTON
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.ORDER_BUTTON
+        )
 
     @allure.step('Подтвердить заказ')
     def confirm_order(self):
-        WebDriverWait(self.driver, 10).until(
-            expected_conditions.element_to_be_clickable(
-                OrderPageLocators.CONFIRM_BUTTON
-            )
-        ).click()
+        self.click_element(
+            OrderPageLocators.CONFIRM_BUTTON
+        )
 
     @allure.step('Проверить появление окна успешного заказа')
     def is_success_modal_displayed(self):
-        return WebDriverWait(self.driver, 10).until(
-            expected_conditions.visibility_of_element_located(
-                OrderPageLocators.SUCCESS_MODAL
-            )
+        return self.wait_for_visible_element(
+            OrderPageLocators.SUCCESS_MODAL
         ).is_displayed()
